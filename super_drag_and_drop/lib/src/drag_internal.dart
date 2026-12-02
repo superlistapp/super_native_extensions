@@ -310,6 +310,7 @@ class DesktopDragDetector extends _DragDetector {
   Widget build(BuildContext context) {
     final devicePixelRatio = MediaQuery.of(context).devicePixelRatio;
     return RawGestureDetector(
+      behavior: hitTestBehavior,
       gestures: {
         _ImmediateMultiDragGestureRecognizer:
             GestureRecognizerFactoryWithHandlers<
