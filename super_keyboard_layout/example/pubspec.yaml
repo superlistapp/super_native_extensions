@@ -33,6 +33,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.4.0
   super_keyboard_layout: ^0.10.0-dev.2
 
   # The following adds the Cupertino Icons font to your application.

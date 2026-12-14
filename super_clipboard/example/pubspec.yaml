@@ -31,6 +31,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.4.0
   collection: ^1.16.0
   flutter_layout_grid: ^2.0.1
   super_clipboard: ^0.10.0-dev.2

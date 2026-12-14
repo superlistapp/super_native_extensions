@@ -2,7 +2,7 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart'
+import 'package:material_ui/material_ui.dart'
     show Colors, Icons, CircularProgressIndicator;
 import 'package:pixel_snap/widgets.dart';
 import 'package:super_context_menu/src/default_builder/group_intrinsic_width.dart';

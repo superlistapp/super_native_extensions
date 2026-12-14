@@ -33,6 +33,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.4.0
   collection: ^1.16.0
   super_clipboard: ^0.10.0-dev.2
   super_drag_and_drop: ^0.10.0-dev.2
