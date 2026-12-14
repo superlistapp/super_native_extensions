@@ -17,13 +17,15 @@ jobs:
       - name: Install GTK
         run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev
       - name: Melos Boostrap
-        run: flutter pub get && dart run melos bootstrap
+        uses: bluefireteam/melos-action@b79b63bcd183f823740a7976cbdb4b0fc95a0eb8 # v3.10.0
+        with:
+          melos-version: "^8.11.0"
       - name: Flutter Format
-        run: dart run melos exec -c 1 dart format . --output=none --set-exit-if-changed
+        run: melos exec -c 1 dart format . --output=none --set-exit-if-changed
       - name: Flutter Analyze
-        run: dart run melos exec -c 1 flutter analyze
+        run: melos exec -c 1 flutter analyze
       - name: Futter Test
-        run: dart run melos exec -c 1 flutter test
+        run: melos exec -c 1 flutter test
 
   Rustfmt:
     runs-on: ubuntu-latest
