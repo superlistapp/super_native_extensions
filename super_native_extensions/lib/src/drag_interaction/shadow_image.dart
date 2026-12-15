@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 
@@ -55,7 +56,7 @@ class _ShadowImageState extends State<_ShadowImage> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!_didGenerateShadow) {
+    if (!_didGenerateShadow && !kIsWeb) {
       _didGenerateShadow = true;
       _generateShadow();
     }
@@ -96,6 +97,40 @@ class _ShadowImageState extends State<_ShadowImage> {
 
   @override
   Widget build(BuildContext context) {
+    // Reading pixels back on web resizes the surface frames are drawn to, so
+    // a frame drawn meanwhile comes out at the image's size. Blur on the GPU.
+    if (kIsWeb) {
+      final sigma = widget.shadowRadius / 2;
+      return Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            child: Opacity(
+              opacity: widget.shadowOpacity,
+              child: ImageFiltered(
+                imageFilter: ui.ImageFilter.blur(
+                  sigmaX: sigma,
+                  sigmaY: sigma,
+                  tileMode: TileMode.decal,
+                ),
+                child: RawImage(
+                  image: widget.image,
+                  fit: BoxFit.fill,
+                  color: const Color(0x55000000),
+                  colorBlendMode: BlendMode.srcIn,
+                ),
+              ),
+            ),
+          ),
+          Positioned.fill(
+            child: RawImage(
+              image: widget.image,
+              fit: BoxFit.fill,
+            ),
+          ),
+        ],
+      );
+    }
     return LayoutBuilder(
       builder: (context, constrains) {
         if (_shadowImage == null) {
