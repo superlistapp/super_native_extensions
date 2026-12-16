@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart' show CircularProgressIndicator, Colors;
+import 'package:material_ui/material_ui.dart'
+    show CircularProgressIndicator, Colors;
 import 'package:flutter/widgets.dart';
 import 'package:super_native_extensions/widget_snapshot.dart';
 
