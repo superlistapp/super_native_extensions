@@ -215,6 +215,26 @@ impl ItemState {
         }
     }
 
+    fn writing_options_for_type(&self, format: &str) -> NSPasteboardWritingOptions {
+        let promised = NSPasteboardWritingOptions::NSPasteboardWritingPromised;
+        if self.is_for_dragging {
+            return promised;
+        }
+        let Some(provider) = self.data_provider.upgrade() else {
+            return promised;
+        };
+        let representation = provider
+            .data
+            .representations
+            .iter()
+            .find(|r| !r.is_virtual_file() && r.format() == format);
+        match representation {
+            // Promised data can disappear if the writer exits before the first paste.
+            Some(DataRepresentation::Simple { .. }) => NSPasteboardWritingOptions::empty(),
+            _ => promised,
+        }
+    }
+
     fn object_for_type(&self, pasteboard_type: &NSPasteboardType) -> Option<Id<NSObject>> {
         match self.data_provider.upgrade() {
             Some(data_provider) => {
@@ -409,10 +429,10 @@ declare_class!(
         #[allow(non_snake_case)]
         unsafe fn writingOptionsForType_pasteboard(
             &self,
-            r#_type: &NSPasteboardType,
+            r#type: &NSPasteboardType,
             _pasteboard: &NSPasteboard,
         ) -> NSPasteboardWritingOptions {
-            NSPasteboardWritingOptions::NSPasteboardWritingPromised
+            self.ivars().item_state.writing_options_for_type(&r#type.to_string())
         }
 
         #[method_id(pasteboardPropertyListForType:)]
@@ -484,3 +504,49 @@ extern_methods!(
         pub unsafe fn init(this: Allocated<Self>) -> Id<Self>;
     }
 );
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::data_provider_manager::DataProviderManager;
+    use irondash_message_channel::Value;
+
+    #[test]
+    fn only_simple_clipboard_values_are_written_eagerly() {
+        let provider = Rc::new(PlatformDataProvider::new(
+            Weak::<DataProviderManager>::new(),
+            IsolateId(0),
+            DataProvider {
+                representations: vec![
+                    DataRepresentation::Simple {
+                        format: "public.utf8-plain-text".into(),
+                        data: "hello".into(),
+                    },
+                    DataRepresentation::Lazy {
+                        format: "public.html".into(),
+                        id: Value::I64(1).try_into().unwrap(),
+                    },
+                ],
+                suggested_name: None,
+            },
+        ));
+        let mut item = ItemState {
+            data_provider: Rc::downgrade(&provider),
+            data_provider_handle: std::sync::Weak::new(),
+            _retained_data_provider_handle: None,
+            virtual_files: RefCell::new(Vec::new()),
+            is_for_dragging: false,
+        };
+        let promised = NSPasteboardWritingOptions::NSPasteboardWritingPromised;
+        assert!(item
+            .writing_options_for_type("public.utf8-plain-text")
+            .is_empty());
+        assert_eq!(item.writing_options_for_type("public.html"), promised);
+
+        item.is_for_dragging = true;
+        assert_eq!(
+            item.writing_options_for_type("public.utf8-plain-text"),
+            promised
+        );
+    }
+}
