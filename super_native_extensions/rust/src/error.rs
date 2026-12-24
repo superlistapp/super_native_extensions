@@ -7,6 +7,8 @@ pub enum NativeExtensionsError {
     UnknownError,
     MethodCallError(MethodCallError),
     OtherError(String),
+    ClipboardBusy(String),
+    ClipboardWriteSuperseded,
     DataSourceNotFound,
     ReaderNotFound,
     PlatformContextNotFound,
@@ -30,7 +32,12 @@ impl Display for NativeExtensionsError {
         match self {
             NativeExtensionsError::UnknownError => write!(f, "unknown error"),
             NativeExtensionsError::MethodCallError(e) => e.fmt(f),
-            NativeExtensionsError::OtherError(m) => write!(f, "{m:?}"),
+            NativeExtensionsError::OtherError(m) | NativeExtensionsError::ClipboardBusy(m) => {
+                write!(f, "{m:?}")
+            }
+            NativeExtensionsError::ClipboardWriteSuperseded => {
+                write!(f, "clipboard write superseded")
+            }
             NativeExtensionsError::DataSourceNotFound => {
                 write!(f, "Platform data source not found")
             }
@@ -67,6 +74,8 @@ impl NativeExtensionsError {
             NativeExtensionsError::UnknownError => "unknownError".into(),
             NativeExtensionsError::MethodCallError(_) => "methodCallError".into(),
             NativeExtensionsError::OtherError(_) => "otherError".into(),
+            NativeExtensionsError::ClipboardBusy(_) => "clipboardBusy".into(),
+            NativeExtensionsError::ClipboardWriteSuperseded => "clipboardWriteSuperseded".into(),
             NativeExtensionsError::DataSourceNotFound => "dataSourceNotFound".into(),
             NativeExtensionsError::ReaderNotFound => "readerNotFound".into(),
             NativeExtensionsError::PlatformContextNotFound => "platformContextNotFound".into(),

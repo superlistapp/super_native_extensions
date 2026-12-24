@@ -33,6 +33,8 @@ mod api_model;
 mod blur;
 mod clipboard_events_manager;
 mod clipboard_reader;
+#[cfg(any(target_os = "windows", test))]
+mod clipboard_retry;
 mod clipboard_writer;
 mod context;
 mod data_provider_manager;
