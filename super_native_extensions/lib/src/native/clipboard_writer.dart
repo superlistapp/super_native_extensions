@@ -12,9 +12,20 @@ class ClipboardWriterImpl extends ClipboardWriter {
 
   @override
   Future<void> write(List<DataProviderHandle> providers) async {
-    await _channel.invokeMethod('writeToClipboard', providers.map((e) => e.id));
+    // AppKit may release an eager writer before writeToClipboard returns.
     for (final provider in providers) {
       _activeProviders[provider.id] = provider;
+    }
+    try {
+      await _channel.invokeMethod(
+        'writeToClipboard',
+        providers.map((e) => e.id),
+      );
+    } catch (_) {
+      for (final provider in providers) {
+        _activeProviders.remove(provider.id);
+      }
+      rethrow;
     }
   }
 
