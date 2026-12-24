@@ -32,7 +32,7 @@ use crate::{
     data_provider_manager::{
         DataProviderHandle, PlatformDataProviderDelegate, VirtualFileResult, VirtualSessionHandle,
     },
-    error::NativeExtensionsResult,
+    error::{NativeExtensionsError, NativeExtensionsResult},
     log::OkLog,
     platform_impl::platform::common::{path_from_url, to_nserror},
     value_promise::ValuePromiseResult,
@@ -127,7 +127,11 @@ impl PlatformDataProvider {
         let array = NSArray::from_vec(items);
         let pasteboard = unsafe { NSPasteboard::generalPasteboard() };
         unsafe { pasteboard.clearContents() };
-        unsafe { pasteboard.writeObjects(&Id::cast(array)) };
+        if !unsafe { pasteboard.writeObjects(&Id::cast(array)) } {
+            return Err(NativeExtensionsError::OtherError(
+                "NSPasteboard rejected the clipboard item".into(),
+            ));
+        }
         Ok(())
     }
 }
