@@ -34,9 +34,13 @@ impl AsyncMethodHandler for ClipboardReader {
     async fn on_method_call(&self, call: MethodCall) -> PlatformResult {
         match call.method.as_str() {
             "newClipboardReader" => {
+                let manager = Context::get().data_reader_manager();
+                #[cfg(target_os = "windows")]
+                let reader =
+                    crate::clipboard_retry::retry(PlatformDataReader::new_clipboard_reader).await?;
+                #[cfg(not(target_os = "windows"))]
                 let reader = PlatformDataReader::new_clipboard_reader()?;
-                Ok(Context::get()
-                    .data_reader_manager()
+                Ok(manager
                     .register_platform_reader(reader, call.isolate)
                     .into())
             }

@@ -87,9 +87,9 @@ impl PlatformDataProvider {
         providers: Vec<(Rc<PlatformDataProvider>, Arc<DataProviderHandle>)>,
     ) -> NativeExtensionsResult<()> {
         let data_object = DataObject::create(providers);
-        unsafe {
-            OleSetClipboard(&data_object)?;
-        }
-        Ok(())
+        crate::clipboard_retry::retry_write(|| unsafe {
+            OleSetClipboard(&data_object).map_err(Into::into)
+        })
+        .await
     }
 }

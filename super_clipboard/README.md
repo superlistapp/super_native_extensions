@@ -150,6 +150,12 @@ When writing images preferred format is PNG. Most platforms can handle PNG image
 
 While the Clipboard API supports writing multiple items, not all platforms support that fully. On Windows clipboard items past the first one only support `Formats.fileUri` type (so it is possible to store multiple file URIs in clipboard) and on Linux only supported formats for additional items are `Formats.uri` and `Formats.fileUri`.
 
+### Clipboard contention on Windows
+
+If [another window has the clipboard open](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-openclipboard), `SystemClipboard.read()` and `SystemClipboard.write()` briefly retry opening it without blocking the platform thread. If access still fails with `CLIPBRD_E_CANT_OPEN`, `PlatformException.details` is `clipboardBusy`.
+
+A newer write on the same platform thread supersedes a pending retry. The earlier write fails with `clipboardWriteSuperseded` in `PlatformException.details`. Do not retry that earlier copy.
+
 ### Accessing clipboard on web
 
 Web browsers impose some restrictions when reading from clipboard. If value in clipboard has been copied from another application, user needs to confirm clipboard access (usually in form of popover). Asynchronous clipboard API is unavailable by default on Firefox.
